@@ -1,0 +1,23 @@
+name: main-sans-push-direct
+
+# Amorçage (sprints 0 à 5) : GitHub ne protège pas main sur un dépôt privé gratuit.
+# Ce contrôle échoue, et GitHub t'en prévient, si main reçoit un commit qui n'est
+# pas une fusion de PR. À partir du sprint 6, la porte de Kvasir prend le relais.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Seulement des fusions de PR
+        if: github.event.before != '0000000000000000000000000000000000000000'
+        run: python3 scripts/verifier_main.py "${{ github.event.before }}..${{ github.event.after }}"
